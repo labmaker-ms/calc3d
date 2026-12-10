@@ -1,6 +1,6 @@
 // Guarda a calculadora no celular para funcionar sem internet.
-const CACHE = 'calc3d-v2';
-const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icone.png'];
+const CACHE = 'calc3d-v4';
+const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icone.png', './apple-touch-icon.png', './favicon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
 });

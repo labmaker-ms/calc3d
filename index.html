@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#005eb8">
 <title>Calculadora de Preço 3D</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Preço 3D">
 <style>
 /* Calculadora offline: tudo neste arquivo, sem fontes, imagens ou scripts externos.
    Cores Sebrae: azul #005eb8, laranja #f28c00 para o preço. */
@@ -55,6 +58,10 @@ details{background:var(--panel);border-radius:16px;padding:14px 16px;font-size:1
 summary{font-weight:700;cursor:pointer;color:var(--blue2);min-height:28px}
 details ul{padding-left:18px;margin:8px 0 0}
 .note{font-size:13px;color:var(--muted);margin:0}
+.inst{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#fff3e0;color:#10213f;border-radius:14px;padding:12px 14px;margin:14px max(4vw,12px) 0}
+.inst.on{display:flex}.inst p{margin:0;flex:1 1 220px;font-size:15px}
+.inst button{font:700 15px system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#005eb8;color:#fff;cursor:pointer}
+.inst .x{background:transparent;color:#5a6b85;padding:0 10px}
 footer{text-align:center;font-size:13px;color:var(--muted);padding:0 16px 28px}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.res{position:static}}
 @media(max-width:420px){.g{grid-template-columns:minmax(0,1fr)}}
@@ -65,6 +72,11 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:0 16px 28px}
   <h1>Calculadora de preço para impressão 3D</h1>
   <p>Preencha os campos da sua peça e toque em <b>Calcular preço</b>.</p>
 </header>
+<div class="inst" id="inst" role="region" aria-label="Instalar a calculadora">
+  <p id="instTxt">Instale a calculadora no seu celular para abrir com um toque, mesmo sem internet.</p>
+  <button type="button" id="instBtn">Instalar no celular</button>
+  <button type="button" class="x" id="instFechar" aria-label="Fechar aviso">Agora não</button>
+</div>
 <main>
   <form id="f" autocomplete="off" novalidate>
     <fieldset>
@@ -211,6 +223,28 @@ $('exemplo').addEventListener('click', () => { fill(EX); save(); if (calculado){
 $('limpar').addEventListener('click', () => { ids.forEach(k => $(k).value=''); $('qtd').value = 1; save(); calculado = false; $('cheio').hidden = true; $('vazio').hidden = false; $('horas').focus(); });
 
 if (!load()) fill(EX);
+
+// Botão de instalação: Android usa o aviso do navegador; iPhone recebe o passo a passo.
+const inst = $('inst'), instBtn = $('instBtn'), instTxt = $('instTxt');
+const instalado = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let pedido = null;
+let fechado = false; try { fechado = sessionStorage.getItem('calc3d-inst-fechado') === '1'; } catch (e) {}
+if (!instalado && !fechado) {
+  if (ios) {
+    instTxt.innerHTML = 'Para instalar no iPhone: toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.';
+    instBtn.hidden = true; inst.classList.add('on');
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; inst.classList.add('on'); });
+}
+instBtn.addEventListener('click', async () => {
+  if (!pedido) { instTxt.textContent = 'Abra o menu do navegador (⋮) e toque em Instalar app ou Adicionar à tela inicial.'; return; }
+  pedido.prompt();
+  try { await pedido.userChoice; } catch (e) {}
+  pedido = null; inst.classList.remove('on');
+});
+$('instFechar').addEventListener('click', () => { inst.classList.remove('on'); try { sessionStorage.setItem('calc3d-inst-fechado', '1'); } catch (e) {} });
+window.addEventListener('appinstalled', () => inst.classList.remove('on'));
 
 // Guarda a página no celular para abrir sem internet nas próximas vezes (só funciona em endereço https).
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
