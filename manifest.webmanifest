@@ -1,0 +1,9 @@
+{
+  "name": "Calculadora de Preço 3D – Sebrae/MS",
+  "short_name": "Preço 3D",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#005eb8",
+  "icons": [{ "src": "icone.png", "sizes": "512x512", "type": "image/png" }]
+}
